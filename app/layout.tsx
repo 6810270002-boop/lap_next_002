@@ -21,6 +21,10 @@ export default function RootLayout({
  <Link href="/posts" className="hover:text-blue-300 transition-colors">บทความ</Link>
  <Link href="/users" className="hover:text-blue-300 transition-colors">ผู้ใช้</Link>
  <Link href="/about" className="hover:text-blue-300 transition-colors">เกี่ยวกับ</Link>
+ <Link href="/contact" className="hover:text-blue-300 transition-colors">ติดต่อฉัน</Link>
+ <Link href="/warmup" className="hover:text-blue-300 transition-colors">พิมข้อความ</Link>
+ <Link href="/calculator" className="hover:text-blue-300 transition-colors">เครื่องคิดเลข</Link>
+
  </div>
  </nav>
  <div className="max-w-4xl mx-auto py-8 px-4">

@@ -2,6 +2,9 @@
 import { useState, useEffect, Suspense } from "react";
 import type { ExternalItem } from "@/lib/external";
 import { useRouter, useSearchParams } from "next/navigation";
+import FavoriteForm from "../components/FavoriteForm";
+
+
 function BlogSpaContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -147,6 +150,7 @@ function BlogSpaContent() {
           </div>
         </div>
       )}
+      <FavoriteForm />
     </main>
   );
 }
