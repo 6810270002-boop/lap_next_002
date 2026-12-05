@@ -23,7 +23,7 @@ export default async function Home() {
       <div className="text-center py-16 px-4">
         <h1 className="text-5xl font-bold text-blue-900 mb-4">สวัสดี! 👋</h1>
         <p className="text-xl text-gray-600 mb-8">
-          บล็อกของ <strong>[ชื่อของคุณ]</strong> • นิสิตปี 3 CS
+          บล็อกของ <strong>อโรฌา เฉลิมธำรงเวช</strong> • นิสิตปี 2 CS
         </p>
         <Link
           href="/posts"
