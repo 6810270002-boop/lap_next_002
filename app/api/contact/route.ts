@@ -1,13 +1,20 @@
-import { addMessage, getMessages } from "@/lib/messages";
-export async function GET() {
-  return Response.json({ messages: getMessages() });
-}
+import { createMessage, listMessages } from "@/lib/messageService";
+
 export async function POST(request: Request) {
   const body = await request.json();
-  // ตรวจสอบฝั่ง Server เสมอ — ห้ามเชื่อ client อย่างเดียว
-  if (!body.name || !body.email || !body.message) {
-    return Response.json({ error: "ข้อมูลไม่ครบ" }, { status: 400 });
+  try {
+    const saved = createMessage(body);
+    return Response.json({ ok: true, item: saved }, { status: 201 });
+  } catch (err) {
+    return Response.json({ error: (err as Error).message }, { status: 400 });
   }
-  const saved = addMessage(body);
-  return Response.json({ ok: true, item: saved }, { status: 201 });
+}
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const search = url.searchParams.get("search") ?? "";
+  const all = listMessages();
+  const filtered = search
+    ? all.filter((m) => m.name.includes(search) || m.message.includes(search))
+    : all;
+  return Response.json({ messages: filtered });
 }
