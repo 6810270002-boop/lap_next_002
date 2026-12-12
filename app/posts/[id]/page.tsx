@@ -1,5 +1,5 @@
-// app/posts/page.tsx — เพิ่ม metadata
 import type { Metadata } from "next";
+
 export const metadata: Metadata = {
   title: "บทความทั้งหมด",
   description: "รวมบทความทั้งหมดในบล็อก",
@@ -11,24 +11,28 @@ interface Post {
   body: string;
 }
 
-// ✨ TypeScript: params มีtype { id: string }
 export default async function PostDetail({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
+
   const res = await fetch(
-    `https://jsonplaceholder.typicode.com/posts/${params.id}`,
-    { cache: "no-store" },
+    `https://jsonplaceholder.typicode.com/posts/${id}`,
+    { cache: "no-store" }
   );
+
   if (!res.ok) {
     return (
       <main className="p-12">
-        <h1 className="text-red-500">ไม่พบบทความ #{params.id}</h1>
+        <h1 className="text-red-500">ไม่พบบทความ {id}</h1>
       </main>
     );
   }
+
   const post: Post = await res.json();
+
   return (
     <main className="p-12 max-w-2xl mx-auto">
       <p className="text-gray-400 text-sm mb-2">บทความ #{post.id}</p>
@@ -37,3 +41,5 @@ export default async function PostDetail({
     </main>
   );
 }
+
+

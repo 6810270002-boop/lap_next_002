@@ -1,26 +1,68 @@
+import { Prisma } from "@prisma/client";
+
+import { ValidationError } from "./errors";
+
 import * as MessageModel from "./messages";
-export function createMessage(data: {
-  name: string;
-  email: string;
-  message: string;
-}) {
-  if (!data.name || !data.email || !data.message) {
-    throw new Error("ข้อมูลไม่ครบ");
+
+function requiredText(value: unknown, field: string) {
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new ValidationError(`กรุณากรอก ${field}`);
   }
-  return MessageModel.addMessage(data);
+
+  return value.trim();
 }
-export function listMessages() {
-  return MessageModel.getMessages();
+
+export function createMessage(body: unknown) {
+  const data = body as Partial<
+    Record<"name" | "email" | "message", unknown>
+  > | null;
+
+  return MessageModel.addMessage({
+    name: requiredText(data?.name, "ชื่อ"),
+
+    email: requiredText(data?.email, "อีเมล"),
+
+    message: requiredText(data?.message, "ข้อความ"),
+  });
 }
+
+export function listMessages(search = "") {
+  return MessageModel.getMessages(search);
+}
+
 export function getMessageById(id: string) {
-  return MessageModel.getMessages().find((m) => m.id === id) ?? null;
+  return MessageModel.getMessageById(id);
 }
-export function editMessage(id: string, updates: Partial<{ message: string }>) {
-  if (updates.message !== undefined && updates.message.trim() === "") {
-    throw new Error("ข้อความห้ามเป็นค่าว่าง");
+
+function isRecordNotFound(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
+  );
+}
+
+export async function editMessage(id: string, body: unknown) {
+  const updates = body as { message?: unknown } | null;
+
+  const message = requiredText(updates?.message, "ข้อความ");
+
+  try {
+    return await MessageModel.updateMessage(id, message);
+  } catch (error) {
+    if (isRecordNotFound(error)) return null;
+
+    throw error;
   }
-  return MessageModel.updateMessage(id, updates);
 }
-export function removeMessage(id: string) {
-  return MessageModel.deleteMessage(id);
+
+export async function removeMessage(id: string) {
+  try {
+    await MessageModel.deleteMessage(id);
+
+    return true;
+  } catch (error) {
+    if (isRecordNotFound(error)) return false;
+
+    throw error;
+  }
 }

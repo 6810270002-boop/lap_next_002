@@ -1,60 +1,41 @@
-export interface ContactMessage {
-  id: string;
-  name: string;
-  email: string;
-  message: string;
-  createdAt: string;
-}
-// เก็บใน memory ไปก่อน — Week 9 จะเปลี่ยนเป็น PostgreSQL + Prisma
-const messages: ContactMessage[] = [
-  {
-    id: "11111111",
-    name: "kkkkkkkk",
-    email: "fffffff",
-    message: "สวัสดี",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    name: "kkkkkkkk",
-    email: "fffffff",
-    message: "สวัสดี",
-    createdAt: new Date().toISOString(),
-  },
-];
-export function addMessage(data: Omit<ContactMessage, "id" | "createdAt">) {
-  const item: ContactMessage = {
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    ...data,
-  };
-  messages.push(item);
-  return item;
-}
-export function getMessages() {
-  return messages;
-}
-export function updateMessage(id: string, updates: Partial<ContactMessage>) {
-  const index = messages.findIndex((m) => m.id === id);
-  if (index === -1) return null;
-  messages[index] = { ...messages[index], ...updates };
-  return messages[index];
-}
-export function deleteMessage(id: string) {
-  const index = messages.findIndex((m) => m.id === id);
-  if (index === -1) return false;
-  messages.splice(index, 1);
-  return true;
-}
-import { PrismaClient } from '@prisma/client';
+import { prisma } from "./prisma";
 
-const globalForPrisma = globalThis as typeof globalThis & {
-  prisma?: PrismaClient;
+export type MessageInput = {
+  name: string;
+
+  email: string;
+
+  message: string;
 };
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
+export function addMessage({ name, email, message }: MessageInput) {
+  return prisma.message.create({ data: { name, email, message } });
 }
 
+export function getMessages(search = "") {
+  return prisma.message.findMany({
+    where: search
+      ? {
+          OR: [
+            { name: { contains: search } },
+
+            { message: { contains: search } },
+          ],
+        }
+      : undefined,
+
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export function getMessageById(id: string) {
+  return prisma.message.findUnique({ where: { id } });
+}
+
+export function updateMessage(id: string, message: string) {
+  return prisma.message.update({ where: { id }, data: { message } });
+}
+
+export function deleteMessage(id: string) {
+  return prisma.message.delete({ where: { id } });
+}
