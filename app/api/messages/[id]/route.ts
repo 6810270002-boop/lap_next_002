@@ -11,7 +11,6 @@ export async function GET(
   if (!message) {
     return Response.json({ error: "ไม่พบข้อความนี้" }, { status: 404 });
   }
-
   return Response.json({ message });
 }
 
@@ -36,13 +35,17 @@ export async function PATCH(
       { status: 400 }
     );
   }
-}export async function DELETE(
- request: Request,
- { params }: { params: { id: string } }
+}
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
 ) {
- const deleted = removeMessage(params.id);
- if (!deleted) {
- return Response.json({ error: 'ไม่พบข้อความนี้' }, { status: 404 });
- }
- return Response.json({ ok: true }, { status: 200 });
+  const { id } = await params;
+  const deleted = removeMessage(id);
+
+  if (!deleted) {
+    return Response.json({ error: "ไม่พบข้อความนี้" }, { status: 404 });
+  }
+
+  return Response.json({ ok: true }, { status: 200 });
 }

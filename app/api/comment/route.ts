@@ -1,7 +1,4 @@
-import {
-  createComment,
-  listComments,
-} from "@/lib/commentService";
+import { createComment, listComments } from "@/lib/commentService";
 import { withErrorHandling } from "@/lib/withErrorHandling";
 
 export const GET = withErrorHandling(async (request: Request) => {
@@ -24,3 +21,4 @@ export const POST = withErrorHandling(async (request: Request) => {
   const item = createComment(body);
   return Response.json({ ok: true, item }, { status: 201 });
 });
+

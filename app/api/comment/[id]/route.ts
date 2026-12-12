@@ -5,26 +5,21 @@ import {
 } from "@/lib/commentService";
 import { withErrorHandling } from "@/lib/withErrorHandling";
 
-type Context = {
-  params: Promise<{ id: string }> | { id: string };
+type RouteContext = {
+  params: Promise<{ id: string }>;
 };
 
-async function getId(context: Context): Promise<string> {
-  const resolved = await context.params;
-  return resolved.id;
-}
-
 export const GET = withErrorHandling(
-  async (_request: Request, context: Context) => {
-    const id = await getId(context);
+  async (_request: Request, context: RouteContext) => {
+    const { id } = await context.params;
     const comment = getCommentById(id);
     return Response.json({ comment });
   }
 );
 
 export const PATCH = withErrorHandling(
-  async (request: Request, context: Context) => {
-    const id = await getId(context);
+  async (request: Request, context: RouteContext) => {
+    const { id } = await context.params;
     const updates = await request.json();
     const item = editComment(id, updates);
     return Response.json({ ok: true, item });
@@ -32,8 +27,8 @@ export const PATCH = withErrorHandling(
 );
 
 export const DELETE = withErrorHandling(
-  async (_request: Request, context: Context) => {
-    const id = await getId(context);
+  async (_request: Request, context: RouteContext) => {
+    const { id } = await context.params;
     removeComment(id);
     return Response.json({ ok: true }, { status: 200 });
   }
